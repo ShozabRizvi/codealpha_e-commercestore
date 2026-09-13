@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+﻿import { create } from 'zustand';
 
 interface UserInfo {
   _id: string;
@@ -8,30 +8,48 @@ interface UserInfo {
   token: string;
 }
 
-interface CartItem {
+export interface CartItem {
+  cartId: string;
   productId: string;
   name: string;
   price: number;
   qty: number;
-  imageUrl: string;
+  size?: string;
 }
 
 interface AppState {
   userInfo: UserInfo | null;
   cartItems: CartItem[];
+  isCartOpen: boolean;
   setUserInfo: (userInfo: UserInfo | null) => void;
   addToCart: (item: CartItem) => void;
-  removeFromCart: (productId: string) => void;
+  removeFromCart: (cartId: string) => void;
   clearCart: () => void;
+  setIsCartOpen: (isOpen: boolean) => void;
 }
 
+const safeParseCartItems = (): CartItem[] => {
+  try {
+    const item = localStorage.getItem('kodaCartItems');
+    return item ? JSON.parse(item) : [];
+  } catch (e) {
+    return [];
+  }
+};
+
+const safeParseUserInfo = (): UserInfo | null => {
+  try {
+    const item = localStorage.getItem('userInfo');
+    return item ? JSON.parse(item) : null;
+  } catch (e) {
+    return null;
+  }
+};
+
 export const useStore = create<AppState>((set) => ({
-  userInfo: localStorage.getItem('userInfo')
-    ? JSON.parse(localStorage.getItem('userInfo')!)
-    : null,
-  cartItems: localStorage.getItem('cartItems')
-    ? JSON.parse(localStorage.getItem('cartItems')!)
-    : [],
+  userInfo: safeParseUserInfo(),
+  cartItems: safeParseCartItems(),
+  isCartOpen: false,
   setUserInfo: (userInfo) => {
     set({ userInfo });
     if (userInfo) {
@@ -41,25 +59,26 @@ export const useStore = create<AppState>((set) => ({
     }
   },
   addToCart: (item) => set((state) => {
-    const existItem = state.cartItems.find((x) => x.productId === item.productId);
+    const existItem = state.cartItems.find((x) => x.cartId === item.cartId);
     let newCartItems;
     if (existItem) {
       newCartItems = state.cartItems.map((x) =>
-        x.productId === existItem.productId ? item : x
+        x.cartId === existItem.cartId ? item : x
       );
     } else {
       newCartItems = [...state.cartItems, item];
     }
-    localStorage.setItem('cartItems', JSON.stringify(newCartItems));
+    localStorage.setItem('kodaCartItems', JSON.stringify(newCartItems));
     return { cartItems: newCartItems };
   }),
-  removeFromCart: (productId) => set((state) => {
-    const newCartItems = state.cartItems.filter((x) => x.productId !== productId);
-    localStorage.setItem('cartItems', JSON.stringify(newCartItems));
+  removeFromCart: (cartId) => set((state) => {
+    const newCartItems = state.cartItems.filter((x) => x.cartId !== cartId);
+    localStorage.setItem('kodaCartItems', JSON.stringify(newCartItems));
     return { cartItems: newCartItems };
   }),
   clearCart: () => set(() => {
-    localStorage.removeItem('cartItems');
+    localStorage.removeItem('kodaCartItems');
     return { cartItems: [] };
   }),
+  setIsCartOpen: (isOpen) => set({ isCartOpen: isOpen })
 }));

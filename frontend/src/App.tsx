@@ -1,12 +1,11 @@
-import React from 'react';
+﻿import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
-import ProductPage from './pages/ProductPage';
-import CartPage from './pages/CartPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import CheckoutPage from './pages/CheckoutPage';
+import Product from './pages/Product';
+import Shop from './pages/Shop';
+import Collections from './pages/Collections';
+import About from './pages/About';
 
 function App() {
   return (
@@ -14,11 +13,10 @@ function App() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<HomePage />} />
-          <Route path="product/:id" element={<ProductPage />} />
-          <Route path="cart" element={<CartPage />} />
-          <Route path="login" element={<LoginPage />} />
-          <Route path="register" element={<RegisterPage />} />
-          <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="shop" element={<Shop />} />
+          <Route path="collections" element={<Collections />} />
+          <Route path="about" element={<About />} />
+          <Route path="product/:id" element={<Product />} />
         </Route>
       </Routes>
     </Router>
