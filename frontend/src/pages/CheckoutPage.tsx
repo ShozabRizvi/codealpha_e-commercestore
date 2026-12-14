@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, ArrowLeft } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import api from '../lib/api';
+import api, { isShowcaseMode } from '../lib/api';
 import { formatPrice } from '../utils/price';
 
 interface CreatedOrder {
@@ -39,6 +39,12 @@ const CheckoutPage: React.FC = () => {
     setIsSubmitting(true);
 
     try {
+      if (isShowcaseMode) {
+        setOrderId(`KODA-DEMO-${Date.now().toString().slice(-8)}`);
+        clearCart();
+        return;
+      }
+
       const { data } = await api.post<CreatedOrder>('/orders', {
         shippingAddress: shippingAddress.trim(),
         orderItems: cartItems.map((item) => ({
@@ -65,9 +71,9 @@ const CheckoutPage: React.FC = () => {
           <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto mb-6" strokeWidth={1.5} />
           <p className="text-xs uppercase tracking-[0.2em] text-stone-400 mb-3">Order recorded</p>
           <h1 className="text-3xl font-semibold text-stone-900 mb-4">Thank you for your order.</h1>
-          <p className="text-stone-500 mb-3">Your demo order has been saved successfully.</p>
+          <p className="text-stone-500 mb-3">{isShowcaseMode ? "Your sample order was simulated in this browser for the GitHub Pages showcase." : "Your demo order has been saved successfully."}</p>
           <p className="text-xs text-stone-400 mb-8 break-all">Order reference: {orderId}</p>
-          <p className="text-xs text-stone-400 mb-8">This is a demonstration checkout. No payment has been collected.</p>
+          <p className="text-xs text-stone-400 mb-8">{isShowcaseMode ? "No account, delivery details or payment information was sent to a server." : "This is a demonstration checkout. No payment has been collected."}</p>
           <Link to="/shop" className="btn-primary inline-block">Continue shopping</Link>
         </div>
       </section>
