@@ -2,63 +2,66 @@ import { Request, Response } from 'express';
 import { prisma } from '../utils/prisma';
 
 export const getProducts = async (req: Request, res: Response): Promise<void> => {
-  const keyword = req.query.keyword as string;
-  const filter = keyword ? { name: { contains: keyword } } : {};
-  
+  const keyword = typeof req.query.keyword === 'string' ? req.query.keyword.trim() : '';
   const products = await prisma.product.findMany({
-    where: filter
+    where: keyword ? { name: { contains: keyword } } : {},
+    orderBy: { createdAt: 'desc' },
   });
-
   res.json(products);
 };
 
 export const getProductById = async (req: Request, res: Response): Promise<void> => {
-  const product = await prisma.product.findUnique({
-    where: { id: req.params.id },
-  });
-
-  if (product) {
-    res.json(product);
-  } else {
-    res.status(404).json({ message: 'Product not found' });
+  const product = await prisma.product.findUnique({ where: { id: req.params.id } });
+  if (!product) {
+    res.status(404).json({ message: 'Product not found.' });
+    return;
   }
+  res.json(product);
 };
 
-// Admin route
 export const createProduct = async (req: Request, res: Response): Promise<void> => {
+  const { name, description, price, imageUrl, category, countInStock } = req.body;
+  if (
+    typeof name !== 'string' || !name.trim() ||
+    typeof description !== 'string' ||
+    typeof imageUrl !== 'string' ||
+    typeof category !== 'string' ||
+    !Number.isFinite(Number(price)) || Number(price) < 0 ||
+    !Number.isInteger(Number(countInStock)) || Number(countInStock) < 0
+  ) {
+    res.status(400).json({ message: 'Please provide valid product details.' });
+    return;
+  }
+
   const product = await prisma.product.create({
     data: {
-      name: 'Sample name',
-      price: 0,
-      description: 'Sample description',
-      imageUrl: '/images/sample.jpg',
-      category: 'Sample category',
-      countInStock: 0,
-      numReviews: 0,
+      name: name.trim(),
+      description,
+      price: Number(price),
+      imageUrl,
+      category,
+      countInStock: Number(countInStock),
     },
   });
-
   res.status(201).json(product);
 };
 
-// Admin route
 export const updateProduct = async (req: Request, res: Response): Promise<void> => {
   const { name, price, description, imageUrl, category, countInStock } = req.body;
-
   try {
     const updatedProduct = await prisma.product.update({
       where: { id: req.params.id },
       data: {
-        name,
-        price,
-        description,
-        imageUrl,
-        category,
-        countInStock,
+        ...(typeof name === 'string' ? { name: name.trim() } : {}),
+        ...(typeof price !== 'undefined' ? { price: Number(price) } : {}),
+        ...(typeof description === 'string' ? { description } : {}),
+        ...(typeof imageUrl === 'string' ? { imageUrl } : {}),
+        ...(typeof category === 'string' ? { category } : {}),
+        ...(typeof countInStock !== 'undefined' ? { countInStock: Number(countInStock) } : {}),
       },
     });
     res.json(updatedProduct);
-  } catch (error) {
-    res.status(404).json({ message: 'Product not found' });
+  } catch {
+    res.status(404).json({ message: 'Product not found.' });
   }
 };

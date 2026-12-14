@@ -1,134 +1,119 @@
 import Database from 'better-sqlite3';
-import path from 'path';
+import path from 'node:path';
 
 const products = [
   {
-    name: 'XIST Quantum Core v1',
-    description: 'High-performance quantum processor with integrated neural networking capabilities. Designed for advanced AI workloads and secure encrypted communications.',
-    price: 899.99,
-    imageUrl: 'https://picsum.photos/seed/quantum/400/300',
-    category: 'Processors',
+    id: '1',
+    name: 'Heavyweight Cotton T-Shirt',
+    description: 'A structured, relaxed-fit essential made for everyday wear.',
+    price: 45,
+    imageUrl: 'https://images.pexels.com/photos/6046231/pexels-photo-6046231.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    category: 'Tops',
     rating: 4.8,
-    numReviews: 42,
-    countInStock: 15
+    numReviews: 0,
+    countInStock: 17,
   },
   {
-    name: 'Neural Interface Headset',
-    description: 'Direct brain-to-machine interface for seamless thought-based coding and environment control.',
-    price: 1249.00,
-    imageUrl: 'https://picsum.photos/seed/neural/400/300',
-    category: 'Peripherals',
-    rating: 4.5,
-    numReviews: 18,
-    countInStock: 8
-  },
-  {
-    name: 'Haptic Feedback Gloves',
-    description: 'Tactile gloves for virtual manipulation of 3D objects and code structure visualization in VR.',
-    price: 299.50,
-    imageUrl: 'https://picsum.photos/seed/haptic/400/300',
-    category: 'VR Accessories',
-    rating: 4.2,
-    numReviews: 55,
-    countInStock: 30
-  },
-  {
-    name: 'Titanium Mechanical Keyboard',
-    description: 'Aerospace-grade titanium chassis with custom linear switches and holographic keycaps.',
-    price: 450.00,
-    imageUrl: 'https://picsum.photos/seed/titanium/400/300',
-    category: 'Keyboards',
-    rating: 4.9,
-    numReviews: 120,
-    countInStock: 5
-  },
-  {
-    name: 'AI-Assisted Debugging Drone',
-    description: 'Physical drone companion that hovers and projects holographic debug logs and architecture diagrams.',
-    price: 799.00,
-    imageUrl: 'https://picsum.photos/seed/drone/400/300',
-    category: 'Companions',
-    rating: 4.6,
-    numReviews: 34,
-    countInStock: 12
-  },
-  {
-    name: 'Zero-Latency Cyberdeck',
-    description: 'Portable, ultra-rugged cyberdeck for field operations and penetration testing.',
-    price: 1899.99,
-    imageUrl: 'https://picsum.photos/seed/cyberdeck/400/300',
-    category: 'Systems',
+    id: '2',
+    name: 'Selvedge Straight Jeans',
+    description: 'A timeless straight-leg denim profile with a considered, versatile fit.',
+    price: 180,
+    imageUrl: 'https://images.pexels.com/photos/17858294/pexels-photo-17858294.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    category: 'Denim',
     rating: 4.7,
-    numReviews: 22,
-    countInStock: 3
+    numReviews: 0,
+    countInStock: 8,
   },
   {
-    name: 'Retinal Display Lenses',
-    description: 'Smart contact lenses that overlay AR interfaces and IDE environments directly onto your vision.',
-    price: 599.99,
-    imageUrl: 'https://picsum.photos/seed/retinal/400/300',
-    category: 'Wearables',
-    rating: 4.4,
-    numReviews: 89,
-    countInStock: 25
+    id: '3',
+    name: 'Minimalist Wool Overcoat',
+    description: 'A cleanly tailored outer layer designed for a refined everyday wardrobe.',
+    price: 350,
+    imageUrl: 'https://images.pexels.com/photos/17050928/pexels-photo-17050928.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    category: 'Outerwear',
+    rating: 4.9,
+    numReviews: 0,
+    countInStock: 3,
   },
   {
-    name: 'Optic Fiber Node Router',
-    description: 'Next-gen routing node capable of handling terabit-per-second local network speeds.',
-    price: 349.99,
-    imageUrl: 'https://picsum.photos/seed/router/400/300',
-    category: 'Networking',
+    id: '4',
+    name: 'Pleated Trousers',
+    description: 'A relaxed tailored silhouette with a single pleat and subtle taper.',
+    price: 210,
+    imageUrl: 'https://images.pexels.com/photos/9464625/pexels-photo-9464625.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    category: 'Bottoms',
+    rating: 4.6,
+    numReviews: 0,
+    countInStock: 7,
+  },
+  {
+    id: '5',
+    name: 'Oxford Button-Down',
+    description: 'A versatile wardrobe staple with a soft collar and classic button front.',
+    price: 120,
+    imageUrl: 'https://images.pexels.com/photos/7563499/pexels-photo-7563499.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    category: 'Shirts',
     rating: 4.8,
-    numReviews: 67,
-    countInStock: 40
-  }
+    numReviews: 0,
+    countInStock: 30,
+  },
+  {
+    id: '6',
+    name: 'Cashmere Crewneck',
+    description: 'A fine-gauge knit designed for comfortable layering across seasons.',
+    price: 280,
+    imageUrl: 'https://images.pexels.com/photos/3826501/pexels-photo-3826501.jpeg?auto=compress&cs=tinysrgb&w=1000',
+    category: 'Knitwear',
+    rating: 4.7,
+    numReviews: 0,
+    countInStock: 3,
+  },
 ];
 
-function generateUUID() {
-    let dt = new Date().getTime();
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-        let r = (dt + Math.random()*16)%16 | 0;
-        dt = Math.floor(dt/16);
-        return (c=='x' ? r : (r&0x3|0x8)).toString(16);
-    });
-}
-
-async function main() {
-  console.log('Seeding database using better-sqlite3...');
-  
+function main() {
   const dbPath = path.resolve(process.cwd(), 'dev.db');
   const db = new Database(dbPath);
 
-  // Clear existing products and orders (simplistic clear)
-  db.prepare('DELETE FROM "OrderItem"').run();
-  db.prepare('DELETE FROM "Order"').run();
-  db.prepare('DELETE FROM "Product"').run();
+  try {
+    // Preserve existing order history. Only remove obsolete catalogue rows
+    // that are not referenced by a saved order.
+    const ids = products.map((product) => product.id);
+    const placeholders = ids.map(() => '?').join(', ');
+    db.prepare(
+      `DELETE FROM "Product"
+       WHERE id NOT IN (${placeholders})
+       AND id NOT IN (SELECT DISTINCT productId FROM "OrderItem")`
+    ).run(...ids);
 
-  const insert = db.prepare(`
-    INSERT INTO "Product" (id, name, description, price, imageUrl, category, rating, numReviews, countInStock, updatedAt)
-    VALUES (@id, @name, @description, @price, @imageUrl, @category, @rating, @numReviews, @countInStock, @updatedAt)
-  `);
+    const insert = db.prepare(`
+      INSERT INTO "Product"
+        (id, name, description, price, imageUrl, category, rating, numReviews, countInStock, createdAt, updatedAt)
+      VALUES
+        (@id, @name, @description, @price, @imageUrl, @category, @rating, @numReviews, @countInStock, @createdAt, @updatedAt)
+      ON CONFLICT(id) DO UPDATE SET
+        name = excluded.name,
+        description = excluded.description,
+        price = excluded.price,
+        imageUrl = excluded.imageUrl,
+        category = excluded.category,
+        rating = excluded.rating,
+        numReviews = excluded.numReviews,
+        countInStock = excluded.countInStock,
+        updatedAt = excluded.updatedAt
+    `);
 
-  const insertMany = db.transaction((products) => {
-    for (const p of products) {
-      insert.run({
-        id: generateUUID(),
-        name: p.name,
-        description: p.description,
-        price: p.price,
-        imageUrl: p.imageUrl,
-        category: p.category,
-        rating: p.rating,
-        numReviews: p.numReviews,
-        countInStock: p.countInStock,
-        updatedAt: new Date().toISOString()
-      });
-    }
-  });
+    const now = new Date().toISOString();
+    const seedProducts = db.transaction(() => {
+      for (const product of products) {
+        insert.run({ ...product, createdAt: now, updatedAt: now });
+      }
+    });
 
-  insertMany(products);
-
-  console.log('Seeding completed. Added 8 sample products.');
+    seedProducts();
+    console.log(`Seeded ${products.length} Koda catalogue products.`);
+  } finally {
+    db.close();
+  }
 }
 
-main().catch(console.error);
+main();

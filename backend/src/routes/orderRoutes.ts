@@ -5,13 +5,15 @@ import {
   updateOrderToPaid,
   getMyOrders,
 } from '../controllers/orderController';
-import { protect } from '../middleware/authMiddleware';
+import { protect, admin } from '../middleware/authMiddleware';
 
 const router = express.Router();
 
-router.route('/').post(protect, addOrderItems);
-router.route('/myorders').get(protect, getMyOrders);
-router.route('/:id').get(protect, getOrderById);
-router.route('/:id/pay').put(protect, updateOrderToPaid);
+router.use(protect);
+router.post('/', addOrderItems);
+router.get('/myorders', getMyOrders);
+router.get('/:id', getOrderById);
+// This route is for controlled administrative testing only; the store has no payment gateway.
+router.put('/:id/pay', admin, updateOrderToPaid);
 
 export default router;

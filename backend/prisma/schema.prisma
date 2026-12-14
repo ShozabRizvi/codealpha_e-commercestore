@@ -5,6 +5,7 @@ generator client {
 datasource db {
   provider = "sqlite"
 }
+
 model User {
   id        String   @id @default(uuid())
   name      String
@@ -32,19 +33,20 @@ model Product {
 }
 
 model Order {
-  id            String      @id @default(uuid())
-  user          User        @relation(fields: [userId], references: [id])
-  userId        String
-  orderItems    OrderItem[]
-  totalPrice    Float
-  taxPrice      Float       @default(0)
-  shippingPrice Float       @default(0)
-  isPaid        Boolean     @default(false)
-  paidAt        DateTime?
-  isDelivered   Boolean     @default(false)
-  deliveredAt   DateTime?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  id              String      @id @default(uuid())
+  user            User        @relation(fields: [userId], references: [id])
+  userId          String
+  orderItems      OrderItem[]
+  shippingAddress String?
+  totalPrice      Float
+  taxPrice        Float       @default(0)
+  shippingPrice   Float       @default(0)
+  isPaid          Boolean     @default(false)
+  paidAt          DateTime?
+  isDelivered     Boolean     @default(false)
+  deliveredAt     DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 }
 
 model OrderItem {
@@ -57,4 +59,5 @@ model OrderItem {
   qty       Int
   price     Float
   imageUrl  String
+  size      String?
 }
