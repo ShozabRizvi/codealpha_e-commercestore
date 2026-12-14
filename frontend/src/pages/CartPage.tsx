@@ -129,7 +129,7 @@ const CartPage: React.FC = () => {
             </div>
             <div className="my-6 border-t border-stone-300" />
             <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-stone-900">Estimated total</span>
+              <span className="text-sm font-semibold text-stone-900">Subtotal</span>
               <span className="text-xl font-medium tabular-nums text-stone-900">{formatPrice(subtotal)}</span>
             </div>
             <p className="mt-3 text-[11px] leading-5 text-stone-500">Shipping and estimated tax are calculated at checkout.</p>
@@ -137,7 +137,7 @@ const CartPage: React.FC = () => {
               Continue to checkout <ArrowRight size={15} />
             </button>
             <div className="mt-5 flex items-center justify-center gap-2 text-[9px] uppercase tracking-[0.12em] text-stone-400">
-              <ShoppingBag size={12} /> Secure demo checkout
+              <ShoppingBag size={12} /> Demo order flow
             </div>
           </motion.aside>
         </div>
