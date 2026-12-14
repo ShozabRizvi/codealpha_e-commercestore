@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
-import api from '../lib/api';
+import api, { isShowcaseMode } from '../lib/api';
+import { createShowcaseUser } from '../lib/showcase';
 import { useStore } from '../store/useStore';
 
 const safeRedirect = (value: string | null) =>
@@ -22,6 +23,11 @@ const LoginPage: React.FC = () => {
   useEffect(() => {
     if (userInfo) navigate(redirect, { replace: true });
   }, [navigate, userInfo, redirect]);
+
+  const startShowcaseSession = () => {
+    setUserInfo(createShowcaseUser());
+    navigate(redirect, { replace: true });
+  };
 
   const submitHandler = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -51,29 +57,41 @@ const LoginPage: React.FC = () => {
 
         {error && <p role="alert" className="bg-red-50 text-red-700 border border-red-100 p-3 text-sm mb-6">{error}</p>}
 
-        <form onSubmit={submitHandler} className="space-y-5">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-stone-700 mb-2">Email address</label>
-            <input id="email" type="email" autoComplete="email" required value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
-              placeholder="you@example.com" />
+        {isShowcaseMode ? (
+          <div className="space-y-5">
+            <div className="border border-stone-200 bg-[#efeee8] p-4 text-sm leading-6 text-stone-600">
+              This is the public GitHub Pages showcase. Sign-in is simulated locally in this browser; no real password or account details are needed.
+            </div>
+            <button type="button" onClick={startShowcaseSession} className="btn-primary w-full">
+              Continue as demo visitor
+            </button>
           </div>
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-stone-700 mb-2">Password</label>
-            <input id="password" type="password" autoComplete="current-password" required value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
-              placeholder="Enter your password" />
-          </div>
-          <button type="submit" disabled={isSubmitting}
-            className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed">
-            {isSubmitting ? 'Signing in…' : 'Sign in'}
-          </button>
-        </form>
+        ) : (
+          <form onSubmit={submitHandler} className="space-y-5">
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-stone-700 mb-2">Email address</label>
+              <input id="email" type="email" autoComplete="email" required value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
+                placeholder="you@example.com" />
+            </div>
+            <div>
+              <label htmlFor="password" className="block text-sm font-medium text-stone-700 mb-2">Password</label>
+              <input id="password" type="password" autoComplete="current-password" required value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
+                placeholder="Enter your password" />
+            </div>
+            <button type="submit" disabled={isSubmitting}
+              className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed">
+              {isSubmitting ? 'Signing in…' : 'Sign in'}
+            </button>
+          </form>
+  
+          )}
 
         <p className="text-sm text-stone-500 text-center mt-7">
-          New to Koda? <Link to={`/register?redirect=${encodeURIComponent(redirect)}`} className="text-stone-900 underline underline-offset-4">Create an account</Link>
+          {isShowcaseMode ? "Hosted showcase mode does not create real accounts." : <>New to Koda? <Link to={`/register?redirect=${encodeURIComponent(redirect)}`} className="text-stone-900 underline underline-offset-4">Create an account</Link></>}
         </p>
       </div>
     </section>
