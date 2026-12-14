@@ -104,11 +104,11 @@ const CheckoutPage: React.FC = () => {
                 className="w-full bg-[#efeee8] border border-stone-200 px-4 py-3 text-sm text-stone-500" />
             </div>
             <div>
-              <label htmlFor="shipping-address" className="block text-sm font-medium text-stone-700 mb-2">Delivery address</label>
-              <textarea id="shipping-address" required minLength={8} rows={3} value={shippingAddress}
+              <label htmlFor="shipping-address" className="block text-sm font-medium text-stone-700 mb-2">{isShowcaseMode ? "Optional demo note" : "Delivery address"}</label>
+              <textarea id="shipping-address" required={!isShowcaseMode} minLength={isShowcaseMode ? undefined : 8} rows={3} value={shippingAddress}
                 onChange={(event) => setShippingAddress(event.target.value)}
                 className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800 resize-y"
-                placeholder="House number, street, city, state and PIN code" />
+                placeholder={isShowcaseMode ? "You can leave this blank; nothing is sent or saved." : "House number, street, city, state and PIN code"} />
             </div>
             <button type="submit" disabled={isSubmitting || cartItems.length === 0}
               className="btn-primary w-full sm:w-auto min-w-56 disabled:opacity-60 disabled:cursor-not-allowed">
