@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { defineConfig, env } from '@prisma/config';
+import { defineConfig } from '@prisma/config';
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
@@ -8,6 +8,8 @@ export default defineConfig({
     seed: 'tsx prisma/seed.ts',
   },
   datasource: {
-    url: env('DATABASE_URL'),
+    // Prisma schema prototyping and client generation use local SQLite.
+    // Runtime database selection is handled in src/utils/prisma.ts.
+    url: process.env.LOCAL_DATABASE_URL || process.env.DATABASE_URL || 'file:./dev.db',
   },
 });
