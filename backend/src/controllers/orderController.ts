@@ -19,12 +19,10 @@ export const addOrderItems = async (req: AuthRequest, res: Response): Promise<vo
     res.status(401).json({ message: 'Please sign in to place an order.' });
     return;
   }
-
   if (!Array.isArray(orderItems) || orderItems.length === 0) {
     res.status(400).json({ message: 'Your shopping bag is empty.' });
     return;
   }
-
   if (typeof shippingAddress !== 'string' || shippingAddress.trim().length < 8) {
     res.status(400).json({ message: 'Please provide a valid delivery address.' });
     return;
@@ -38,7 +36,6 @@ export const addOrderItems = async (req: AuthRequest, res: Response): Promise<vo
     item.qty > 20 ||
     (item.size !== undefined && typeof item.size !== 'string')
   );
-
   if (invalidItem) {
     res.status(400).json({ message: 'One or more cart items are invalid.' });
     return;
@@ -52,14 +49,24 @@ export const addOrderItems = async (req: AuthRequest, res: Response): Promise<vo
       });
       const productMap = new Map(products.map((product) => [product.id, product]));
 
-      const normalizedItems = orderItems.map((item) => {
-        const product = productMap.get(item.productId);
-        if (!product) {
-          throw new Error(`PRODUCT_NOT_FOUND:${item.productId}`);
-        }
-        if (product.countInStock < item.qty) {
+      const quantitiesByProduct = new Map<string, number>();
+      for (const item of orderItems) {
+        quantitiesByProduct.set(
+          item.productId,
+          (quantitiesByProduct.get(item.productId) || 0) + item.qty
+        );
+      }
+
+      for (const [productId, totalQty] of quantitiesByProduct) {
+        const product = productMap.get(productId);
+        if (!product) throw new Error(`PRODUCT_NOT_FOUND:${productId}`);
+        if (product.countInStock < totalQty) {
           throw new Error(`INSUFFICIENT_STOCK:${product.name}`);
         }
+      }
+
+      const normalizedItems = orderItems.map((item) => {
+        const product = productMap.get(item.productId)!;
         return {
           product,
           qty: item.qty,
@@ -96,10 +103,10 @@ export const addOrderItems = async (req: AuthRequest, res: Response): Promise<vo
         include: { orderItems: true },
       });
 
-      for (const item of normalizedItems) {
+      for (const [productId, totalQty] of quantitiesByProduct) {
         await transaction.product.update({
-          where: { id: item.product.id },
-          data: { countInStock: { decrement: item.qty } },
+          where: { id: productId },
+          data: { countInStock: { decrement: totalQty } },
         });
       }
 
@@ -134,12 +141,10 @@ export const getOrderById = async (req: AuthRequest, res: Response): Promise<voi
     res.status(404).json({ message: 'Order not found.' });
     return;
   }
-
   if (order.userId !== req.user?.id && !req.user?.isAdmin) {
     res.status(403).json({ message: 'You do not have access to this order.' });
     return;
   }
-
   res.json(order);
 };
 
