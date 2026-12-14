@@ -40,30 +40,30 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <section className="min-h-[68vh] bg-slate-50 px-5 py-16 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white border border-slate-100 shadow-sm p-8 sm:p-10">
-        <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-6 text-slate-700">
+    <section className="min-h-[68vh] bg-[#efeee8] px-5 py-16 flex items-center justify-center">
+      <div className="w-full max-w-md bg-[#f8f7f3] border border-stone-200 shadow-sm p-8 sm:p-10">
+        <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-6 text-stone-700">
           <LogIn size={22} />
         </div>
-        <p className="text-center text-xs uppercase tracking-[0.2em] text-slate-400 mb-3">Welcome back</p>
-        <h1 className="text-3xl font-semibold text-slate-900 text-center tracking-tight mb-3">Sign in to Koda</h1>
-        <p className="text-sm text-slate-500 text-center mb-8">Access your account and continue shopping.</p>
+        <p className="text-center text-xs uppercase tracking-[0.2em] text-stone-400 mb-3">Welcome back</p>
+        <h1 className="font-serif text-4xl font-medium text-stone-900 text-center tracking-tight mb-3 sm:text-5xl">Sign in to Koda</h1>
+        <p className="text-sm text-stone-500 text-center mb-8">Access your account and continue shopping.</p>
 
         {error && <p role="alert" className="bg-red-50 text-red-700 border border-red-100 p-3 text-sm mb-6">{error}</p>}
 
         <form onSubmit={submitHandler} className="space-y-5">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-2">Email address</label>
+            <label htmlFor="email" className="block text-sm font-medium text-stone-700 mb-2">Email address</label>
             <input id="email" type="email" autoComplete="email" required value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-800"
+              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
               placeholder="you@example.com" />
           </div>
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-slate-700 mb-2">Password</label>
+            <label htmlFor="password" className="block text-sm font-medium text-stone-700 mb-2">Password</label>
             <input id="password" type="password" autoComplete="current-password" required value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-800"
+              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
               placeholder="Enter your password" />
           </div>
           <button type="submit" disabled={isSubmitting}
@@ -72,8 +72,8 @@ const LoginPage: React.FC = () => {
           </button>
         </form>
 
-        <p className="text-sm text-slate-500 text-center mt-7">
-          New to Koda? <Link to={`/register?redirect=${encodeURIComponent(redirect)}`} className="text-slate-900 underline underline-offset-4">Create an account</Link>
+        <p className="text-sm text-stone-500 text-center mt-7">
+          New to Koda? <Link to={`/register?redirect=${encodeURIComponent(redirect)}`} className="text-stone-900 underline underline-offset-4">Create an account</Link>
         </p>
       </div>
     </section>
