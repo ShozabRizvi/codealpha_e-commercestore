@@ -22,3 +22,6 @@ backend/*.db-*
 *.log
 .DS_Store
 Thumbs.db
+
+# Vercel project metadata
+.vercel/
