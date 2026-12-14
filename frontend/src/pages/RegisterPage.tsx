@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
-import api from '../lib/api';
+import api, { isShowcaseMode } from '../lib/api';
+import { createShowcaseUser } from '../lib/showcase';
 import { useStore } from '../store/useStore';
 
 const safeRedirect = (value: string | null) =>
@@ -24,6 +25,11 @@ const RegisterPage: React.FC = () => {
   useEffect(() => {
     if (userInfo) navigate(redirect, { replace: true });
   }, [navigate, userInfo, redirect]);
+
+  const startShowcaseSession = () => {
+    setUserInfo(createShowcaseUser());
+    navigate(redirect, { replace: true });
+  };
 
   const submitHandler = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -66,43 +72,55 @@ const RegisterPage: React.FC = () => {
 
         {error && <p role="alert" className="bg-red-50 text-red-700 border border-red-100 p-3 text-sm mb-6">{error}</p>}
 
-        <form onSubmit={submitHandler} autoComplete="off" className="space-y-5">
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-stone-700 mb-2">Full name</label>
-            <input id="name" type="text" name="new-account-name" autoComplete="off" required minLength={2} value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
-              placeholder="Your name" />
+        {isShowcaseMode ? (
+          <div className="space-y-5">
+            <div className="border border-stone-200 bg-[#efeee8] p-4 text-sm leading-6 text-stone-600">
+              Account creation is disabled in this public showcase. Continue with a temporary demo visitor session; no email or password is collected.
+            </div>
+            <button type="button" onClick={startShowcaseSession} className="btn-primary w-full">
+              Continue as demo visitor
+            </button>
           </div>
-          <div>
-            <label htmlFor="register-email" className="block text-sm font-medium text-stone-700 mb-2">Email address</label>
-            <input id="register-email" type="email" name="new-account-email" autoComplete="off" required value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
-              placeholder="you@example.com" />
-          </div>
-          <div>
-            <label htmlFor="register-password" className="block text-sm font-medium text-stone-700 mb-2">Password</label>
-            <input id="register-password" type="password" name="new-account-password" autoComplete="new-password" required minLength={8} value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
-              placeholder="At least 8 characters" />
-          </div>
-          <div>
-            <label htmlFor="confirm-password" className="block text-sm font-medium text-stone-700 mb-2">Confirm password</label>
-            <input id="confirm-password" type="password" name="confirm-new-account-password" autoComplete="new-password" required value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
-              placeholder="Enter the password again" />
-          </div>
-          <button type="submit" disabled={isSubmitting}
-            className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed">
-            {isSubmitting ? 'Creating account…' : 'Create account'}
-          </button>
-        </form>
+        ) : (
+          <form onSubmit={submitHandler} autoComplete="off" className="space-y-5">
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium text-stone-700 mb-2">Full name</label>
+              <input id="name" type="text" name="new-account-name" autoComplete="off" required minLength={2} value={name}
+                onChange={(event) => setName(event.target.value)}
+                className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
+                placeholder="Your name" />
+            </div>
+            <div>
+              <label htmlFor="register-email" className="block text-sm font-medium text-stone-700 mb-2">Email address</label>
+              <input id="register-email" type="email" name="new-account-email" autoComplete="off" required value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
+                placeholder="you@example.com" />
+            </div>
+            <div>
+              <label htmlFor="register-password" className="block text-sm font-medium text-stone-700 mb-2">Password</label>
+              <input id="register-password" type="password" name="new-account-password" autoComplete="new-password" required minLength={8} value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
+                placeholder="At least 8 characters" />
+            </div>
+            <div>
+              <label htmlFor="confirm-password" className="block text-sm font-medium text-stone-700 mb-2">Confirm password</label>
+              <input id="confirm-password" type="password" name="confirm-new-account-password" autoComplete="new-password" required value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
+                placeholder="Enter the password again" />
+            </div>
+            <button type="submit" disabled={isSubmitting}
+              className="btn-primary w-full disabled:opacity-60 disabled:cursor-not-allowed">
+              {isSubmitting ? 'Creating account…' : 'Create account'}
+            </button>
+          </form>
+  
+          )}
 
         <p className="text-sm text-stone-500 text-center mt-7">
-          Already registered? <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-stone-900 underline underline-offset-4">Sign in</Link>
+          {isShowcaseMode ? "This page is part of a read-only hosted showcase." : <>Already registered? <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-stone-900 underline underline-offset-4">Sign in</Link></>}
         </p>
       </div>
     </section>
