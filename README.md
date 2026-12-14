@@ -84,15 +84,15 @@ cd backend
 vercel link
 ```
 
-Create a Vercel project named `koda-store-api` when prompted, using the current `backend` folder as its project root. Deploy once to initialize the project:
+Create a Vercel project named `koda-store-api` when prompted, using the current `backend` folder as its project root. Do not deploy yet.
+
+In the Vercel dashboard, open the `koda-store-api` project and add a Turso database from the Storage/Marketplace section. The integration supplies `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the project. Back in the linked backend CMD window, add a production `JWT_SECRET` with at least 32 random characters:
 
 ```cmd
-vercel --prod
+vercel env add JWT_SECRET production
 ```
 
-In the Vercel dashboard, open the `koda-store-api` project and add a Turso database from the Storage/Marketplace section. The integration supplies `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the project. Add a production `JWT_SECRET` with at least 32 random characters. Do not commit or share any secrets.
-
-After the database integration and environment variables are ready, initialize the remote schema and catalogue from the backend folder:
+When prompted, paste a newly generated secret. Do not commit or share it. Check the variable names (not their values) and initialize the remote schema and catalogue from the backend folder:
 
 ```cmd
 vercel env ls
@@ -101,7 +101,7 @@ vercel env run -e production -- npm run seed:remote
 
 The remote seed creates the required tables if they do not exist and inserts/updates the six Koda catalogue products. It does not create user accounts or orders.
 
-Redeploy the backend so it runs with the production variables:
+Now deploy the backend with the production variables:
 
 ```cmd
 vercel --prod
