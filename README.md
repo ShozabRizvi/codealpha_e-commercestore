@@ -6,7 +6,8 @@ A full-stack e-commerce demonstration project built with React, TypeScript, Tail
 
 - `frontend/` — React + Vite storefront.
 - `backend/` — Express REST API and Prisma data layer.
-- `frontend/public/` — product photography used by the storefront.
+- `frontend/public/` — static assets such as the site favicon and legacy local image files.
+- `PHOTO_CREDITS.md` — source credits for the catalogue photography.
 
 ## Requirements
 
@@ -77,7 +78,8 @@ npm run dev
 - Checkout is a demonstration workflow. It does not collect card details or process real payments.
 - Order payment status is not automatically marked as paid.
 - The SQLite database is local to the backend. A production deployment should use a persistent database.
-- Product images are served from the frontend's `public/` directory.
+- Product photography is illustrative catalogue imagery sourced from Pexels; it does not depict Koda-manufactured garments.
+- The six catalogue photographs are loaded from the Pexels CDN, so an internet connection is needed to display them. Photographer credits and source pages are listed in `PHOTO_CREDITS.md`.
 - Do not use the sample setup as a production store without adding production-grade validation, payment integration, monitoring, database backups and deployment secrets.
 
 ## Main technologies
