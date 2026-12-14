@@ -30,13 +30,7 @@ app.use('/api/orders', orderRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-// Vercel imports the Express app as a serverless function.
-// Local development still starts the regular Express listener.
-if (!process.env.VERCEL) {
-  const PORT = Number(process.env.PORT) || 5000;
-  app.listen(PORT, () => {
-    console.log(`Koda Store API running on port ${PORT}`);
-  });
-}
-
-export default app;
+const PORT = Number(process.env.PORT) || 5000;
+app.listen(PORT, () => {
+  console.log(`Koda Store API running on port ${PORT}`);
+});
