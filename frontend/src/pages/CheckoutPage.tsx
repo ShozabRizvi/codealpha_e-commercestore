@@ -1,143 +1,139 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { CheckCircle2, ArrowLeft } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import { CheckCircle } from 'lucide-react';
+import api from '../lib/api';
 import { formatPrice } from '../utils/price';
 
+interface CreatedOrder {
+  id: string;
+}
+
 const CheckoutPage: React.FC = () => {
-  const { cartItems, userInfo, clearCart } = useStore();
+  const cartItems = useStore((state) => state.cartItems);
+  const userInfo = useStore((state) => state.userInfo);
+  const clearCart = useStore((state) => state.clearCart);
   const navigate = useNavigate();
 
-  const [shippingAddress, setShippingAddress] = useState('123 Cyber Street, Matrix City');
-  const [success, setSuccess] = useState(false);
+  const [shippingAddress, setShippingAddress] = useState('');
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderId, setOrderId] = useState('');
 
+  const subtotal = useMemo(
+    () => cartItems.reduce((sum, item) => sum + item.price * item.qty, 0),
+    [cartItems]
+  );
+  const shipping = subtotal > 0 && subtotal <= 100 ? 10 : 0;
+  const tax = subtotal * 0.08;
+  const total = subtotal + shipping + tax;
+
   useEffect(() => {
-    if (!userInfo) {
-      navigate('/login');
-    }
-  }, [userInfo, navigate]);
+    if (!userInfo) navigate('/login?redirect=/checkout', { replace: true });
+    else if (cartItems.length === 0 && !orderId) navigate('/cart', { replace: true });
+  }, [userInfo, cartItems.length, navigate, orderId]);
 
-  const itemsPrice = cartItems.reduce((acc, item) => acc + item.qty * item.price, 0);
-  const shippingPrice = itemsPrice > 100 ? 0 : 10;
-  const taxPrice = 0.15 * itemsPrice;
-  const totalPrice = itemsPrice + shippingPrice + taxPrice;
+  const placeOrder = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError('');
+    setIsSubmitting(true);
 
-  const placeOrderHandler = async () => {
     try {
-      const config = {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${userInfo?.token}`,
-        },
-      };
-
-      const { data } = await axios.post(
-        'http://localhost:5000/api/orders',
-        {
-          orderItems: cartItems,
-          shippingPrice,
-          taxPrice,
-          totalPrice,
-        },
-        config
-      );
+      const { data } = await api.post<CreatedOrder>('/orders', {
+        shippingAddress: shippingAddress.trim(),
+        orderItems: cartItems.map((item) => ({
+          productId: item.productId,
+          qty: item.qty,
+          size: item.size,
+        })),
+      });
 
       setOrderId(data.id);
-      setSuccess(true);
       clearCart();
-    } catch (error) {
-      console.error(error);
+    } catch (error: unknown) {
+      const message = (error as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      setError(message || 'Your order could not be placed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  if (success) {
+  if (orderId) {
     return (
-      <div className="flex justify-center items-center min-h-[60vh] animate-in fade-in zoom-in duration-500">
-        <div className="glass-panel p-12 text-center rounded-2xl border border-green-500/30 bg-zinc-900/60 shadow-xl shadow-green-900/20 max-w-lg w-full">
-          <CheckCircle size={80} className="text-green-500 mx-auto mb-8 animate-bounce" />
-          <h2 className="text-3xl font-bold tracking-tight mb-4 text-zinc-100">Order Confirmed</h2>
-          <p className="text-zinc-400 mb-2">Thank you for your purchase.</p>
-          <p className="mono-text text-sm text-zinc-500 mb-8 bg-black/40 py-2 rounded-md">Order ID: {orderId}</p>
-          <button
-            onClick={() => navigate('/')}
-            className="w-full bg-zinc-800 text-zinc-200 hover:bg-zinc-700 hover:text-white px-6 py-3 rounded-lg transition-all font-medium"
-          >
-            Return to Store
-          </button>
+      <section className="min-h-[65vh] px-5 py-20 flex items-center justify-center">
+        <div className="max-w-lg text-center">
+          <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto mb-6" strokeWidth={1.5} />
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-400 mb-3">Order recorded</p>
+          <h1 className="text-3xl font-semibold text-slate-900 mb-4">Thank you for your order.</h1>
+          <p className="text-slate-500 mb-3">Your demo order has been saved successfully.</p>
+          <p className="text-xs text-slate-400 mb-8 break-all">Order reference: {orderId}</p>
+          <p className="text-xs text-slate-400 mb-8">This is a demonstration checkout. No payment has been collected.</p>
+          <Link to="/shop" className="btn-primary inline-block">Continue shopping</Link>
         </div>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="max-w-4xl mx-auto animate-in fade-in duration-500">
-      <h1 className="text-3xl font-bold tracking-tight mb-10 border-b border-white/10 pb-6 text-zinc-100">
-        Checkout Process
-      </h1>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-        <div className="space-y-8">
-          <div className="glass-panel p-8 rounded-xl bg-zinc-900/40 border-white/5">
-            <h2 className="text-xl font-bold mb-6 text-zinc-100">Shipping Details</h2>
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-zinc-400 mb-2">Delivery Address</label>
-              <input
-                type="text"
-                value={shippingAddress}
-                onChange={(e) => setShippingAddress(e.target.value)}
-                className="w-full bg-zinc-950 border border-zinc-800 text-white p-4 rounded-lg outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all"
-              />
-            </div>
-          </div>
-          
-          <div className="glass-panel p-8 rounded-xl bg-zinc-900/40 border-white/5">
-            <h2 className="text-xl font-bold mb-6 text-zinc-100">Payment Method</h2>
-            <div className="flex items-center space-x-3 bg-zinc-950 p-4 rounded-lg border border-zinc-800">
-              <input type="radio" checked readOnly className="w-5 h-5 text-blue-500 border-zinc-700 bg-zinc-800" />
-              <label className="font-medium text-zinc-200">Secure Credit Transfer</label>
-            </div>
-          </div>
-        </div>
-
+    <section className="max-w-7xl mx-auto px-5 sm:px-6 py-14 lg:py-20">
+      <Link to="/cart" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-900 mb-8">
+        <ArrowLeft size={16} /> Back to bag
+      </Link>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12">
         <div>
-          <div className="glass-panel p-8 rounded-xl bg-zinc-900/60 border-white/5 sticky top-24">
-            <h2 className="text-xl font-bold mb-6 border-b border-white/10 pb-4 text-zinc-100">Order Summary</h2>
-            
-            <div className="space-y-4 mb-6 pb-6 border-b border-white/10">
-              <div className="flex justify-between text-zinc-400">
-                <span>Items:</span>
-                <span className="mono-text text-zinc-200">{formatPrice(itemsPrice)}</span>
-              </div>
-              <div className="flex justify-between text-zinc-400">
-                <span>Shipping:</span>
-                <span className="mono-text text-zinc-200">{formatPrice(shippingPrice)}</span>
-              </div>
-              <div className="flex justify-between text-zinc-400">
-                <span>Tax (15%):</span>
-                <span className="mono-text text-zinc-200">{formatPrice(taxPrice)}</span>
-              </div>
-            </div>
-            
-            <div className="flex justify-between items-center mb-8">
-              <span className="text-zinc-300 font-medium">Total:</span>
-              <span className="mono-text font-bold text-3xl text-cyan-400">
-                {formatPrice(totalPrice)}
-              </span>
-            </div>
+          <p className="text-xs uppercase tracking-[0.2em] text-slate-400 mb-3">Almost there</p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900 mb-8">Checkout</h1>
 
-            <button
-              onClick={placeOrderHandler}
-              disabled={cartItems.length === 0}
-              className="w-full bg-cyan-500 text-zinc-950 py-4 rounded-lg font-bold tracking-wide hover:bg-cyan-400 hover:shadow-lg hover:shadow-cyan-400/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Confirm Order
+          {error && <p role="alert" className="bg-red-50 border border-red-100 text-red-700 p-4 text-sm mb-6">{error}</p>}
+
+          <form onSubmit={placeOrder} className="space-y-6">
+            <div>
+              <label htmlFor="checkout-name" className="block text-sm font-medium text-slate-700 mb-2">Name</label>
+              <input id="checkout-name" value={userInfo?.name || ''} readOnly
+                className="w-full bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-500" />
+            </div>
+            <div>
+              <label htmlFor="checkout-email" className="block text-sm font-medium text-slate-700 mb-2">Email</label>
+              <input id="checkout-email" value={userInfo?.email || ''} readOnly
+                className="w-full bg-slate-50 border border-slate-200 px-4 py-3 text-sm text-slate-500" />
+            </div>
+            <div>
+              <label htmlFor="shipping-address" className="block text-sm font-medium text-slate-700 mb-2">Delivery address</label>
+              <textarea id="shipping-address" required minLength={8} rows={3} value={shippingAddress}
+                onChange={(event) => setShippingAddress(event.target.value)}
+                className="w-full border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-800 resize-y"
+                placeholder="House number, street, city, state and PIN code" />
+            </div>
+            <button type="submit" disabled={isSubmitting || cartItems.length === 0}
+              className="btn-primary w-full sm:w-auto min-w-56 disabled:opacity-60 disabled:cursor-not-allowed">
+              {isSubmitting ? 'Saving order…' : 'Place demo order'}
             </button>
-          </div>
+            <p className="text-xs text-slate-400">Demo checkout only. No card information is requested and no payment is processed.</p>
+          </form>
         </div>
+
+        <aside className="h-fit bg-slate-50 p-7 sm:p-8">
+          <h2 className="text-lg font-semibold text-slate-900 mb-7">Order summary</h2>
+          <div className="space-y-4 mb-7">
+            {cartItems.map((item) => (
+              <div key={item.cartId} className="flex justify-between gap-4 text-sm">
+                <span className="text-slate-500">{item.name} × {item.qty}{item.size ? ` · ${item.size}` : ''}</span>
+                <span className="text-slate-800 whitespace-nowrap">{formatPrice(item.price * item.qty)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="border-t border-slate-200 pt-5 space-y-3 text-sm">
+            <div className="flex justify-between text-slate-500"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
+            <div className="flex justify-between text-slate-500"><span>Shipping</span><span>{formatPrice(shipping)}</span></div>
+            <div className="flex justify-between text-slate-500"><span>Estimated tax (8%)</span><span>{formatPrice(tax)}</span></div>
+          </div>
+          <div className="border-t border-slate-200 mt-5 pt-5 flex justify-between items-center">
+            <span className="font-semibold text-slate-900">Total</span>
+            <span className="text-xl font-semibold text-slate-900">{formatPrice(total)}</span>
+          </div>
+        </aside>
       </div>
-    </div>
+    </section>
   );
 };
 
