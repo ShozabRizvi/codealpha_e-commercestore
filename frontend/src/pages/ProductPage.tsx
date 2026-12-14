@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ShoppingCart, Star, Check } from 'lucide-react';
-import axios from 'axios';
+import api from '../lib/api';
 import { useStore } from '../store/useStore';
 import { formatPrice } from '../utils/price';
 
@@ -17,7 +17,7 @@ const ProductPage: React.FC = () => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const { data } = await axios.get(`http://localhost:5000/api/products/${id}`);
+        const { data } = await api.get(`/products/${id}`);
         setProduct(data);
         setLoading(false);
       } catch (err) {
@@ -30,6 +30,7 @@ const ProductPage: React.FC = () => {
 
   const handleAddToCart = () => {
     addToCart({
+      cartId: product.id,
       productId: product.id,
       name: product.name,
       price: product.price,
