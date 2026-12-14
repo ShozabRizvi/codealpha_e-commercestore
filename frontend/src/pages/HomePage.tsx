@@ -5,14 +5,7 @@ import { ArrowDownRight, ArrowRight } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { products } from '../data/products';
 
-const heroImages = [
-  '/tshirt.jpg',
-  '/jeans.jpg',
-  '/overcoat.jpg',
-  '/trousers.jpg',
-  '/oxford.jpg',
-  '/crewneck.jpg'
-];
+const heroImages = products.map((product) => product.image);
 
 const HomePage: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
