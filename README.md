@@ -59,118 +59,54 @@ Start the storefront:
 npm run dev
 ```
 
-## Deploy with Vercel
+## Deploy the showcase with GitHub Pages
 
-The repository is configured as two separate Vercel projects:
+The repository uses GitHub Actions to build and publish a static showcase from the `fix/ecommerce-store-repair` branch.
 
-- Frontend project root: `frontend/` (Vite static site with React Router fallback).
-- Backend project root: `backend/` (Express app exported for Vercel Functions).
+### What works in the hosted showcase
 
-A persistent Turso/libSQL database is used by the hosted API. A local SQLite file is not suitable for a serverless deployment because the function filesystem is not a durable database store.
+- Browse the homepage, collections, catalogue and product detail pages.
+- Add products to the bag, change quantities and remove items.
+- Use the temporary **Continue as demo visitor** sign-in.
+- Complete a sample checkout. It only creates a temporary on-screen reference in the browser.
+- Cart/session state is stored in the visitor's browser only.
 
-### 1. Create and deploy the backend project
+The hosted showcase does not run the Express API or connect to the local SQLite database. Account creation, real authentication, persistent orders and shared database storage remain available when running the full-stack application locally. The public demo does not request a real password or delivery address.
 
-Install and sign in to the Vercel CLI:
+### Enable GitHub Pages once
 
-```cmd
-npm install -g vercel
-vercel login
-```
+1. Open the repository on GitHub.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+4. Save the setting.
 
-In CMD, from the repository root:
+### Publish
 
-```cmd
-cd backend
-vercel link
-```
+Push the `fix/ecommerce-store-repair` branch. The workflow at `.github/workflows/deploy.yml` builds the Vite frontend with the GitHub Pages repository path and showcase mode, then publishes `frontend/dist`.
 
-Create a Vercel project named `koda-store-api` when prompted, using the current `backend` folder as its project root. Do not deploy yet.
+The expected project-site address is:
 
-In the Vercel dashboard, open the `koda-store-api` project and add a Turso database from the Storage/Marketplace section. The integration supplies `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the project. Back in the linked backend CMD window, add a production `JWT_SECRET` with at least 32 random characters:
+`https://shozabrizvi.github.io/codealpha_e-commercestore/`
 
-```cmd
-vercel env add JWT_SECRET production
-```
+The workflow runs automatically for new commits on the repair branch. You can also start it manually from the repository's **Actions** tab using **Deploy Koda showcase to GitHub Pages → Run workflow**.
 
-When prompted, paste a newly generated secret. Do not commit or share it. Check the variable names (not their values) and initialize the remote schema and catalogue from the backend folder:
+### Test a local showcase build (optional)
 
-```cmd
-vercel env ls
-vercel env run -e production -- npm run seed:remote
-```
-
-The remote seed creates the required tables if they do not exist and inserts/updates the six Koda catalogue products. It does not create user accounts or orders.
-
-Now deploy the backend with the production variables:
-
-```cmd
-vercel --prod
-```
-
-Copy the backend production URL shown by Vercel. Its API base URL is that URL followed by `/api`.
-
-### 2. Create and deploy the frontend project
-
-Open another CMD window. From the repository root:
+From Windows CMD:
 
 ```cmd
 cd frontend
-vercel link
+set VITE_BASE_PATH=/codealpha_e-commercestore/
+set VITE_SHOWCASE_MODE=true
+npm run build
 ```
 
-Create a separate Vercel project named `koda-store-web`, using the current `frontend` folder as its project root.
-
-Add the API URL as a production environment variable. Replace the example with your actual backend project URL:
+To return to the normal local full-stack setup, close that CMD window or clear those variables:
 
 ```cmd
-vercel env add VITE_API_URL production
+set VITE_BASE_PATH=
+set VITE_SHOWCASE_MODE=
 ```
-
-When prompted, enter:
-
-```text
-https://your-koda-store-api.vercel.app/api
-```
-
-Deploy the frontend:
-
-```cmd
-vercel --prod
-```
-
-Copy the frontend production URL.
-
-### 3. Restrict backend CORS to the deployed frontend
-
-Open a CMD window linked to the backend project again:
-
-```cmd
-cd backend
-vercel env add CLIENT_URL production
-```
-
-When prompted, enter the frontend production origin only (no trailing slash), for example:
-
-```text
-https://your-koda-store-web.vercel.app
-```
-
-Redeploy the backend so the CORS setting takes effect:
-
-```cmd
-vercel --prod
-```
-
-### 4. Verify the live application
-
-Open these URLs in a browser, replacing the backend domain:
-
-- Frontend: `https://your-koda-store-web.vercel.app`
-- Backend health: `https://your-koda-store-api.vercel.app/api/health`
-
-Then test catalogue loading, registration, login, account-specific carts and one demonstration order. If the frontend cannot reach the API, check that `VITE_API_URL` contains the backend URL ending in `/api`, and that backend `CLIENT_URL` exactly matches the frontend origin.
-
-For future changes, pull the repair branch, make and test your edits locally, then run `vercel --prod` from the relevant linked project folder.
 
 ## Demo flow
 
