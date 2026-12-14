@@ -39,22 +39,35 @@ const safeRead = <T,>(key: string, fallback: T): T => {
   }
 };
 
-const persistCart = (items: CartItem[]) => {
-  localStorage.setItem('kodaCartItems', JSON.stringify(items));
+const cartStorageKey = (userInfo: UserInfo | null) =>
+  userInfo?._id ? `kodaCartItems:user:${userInfo._id}` : 'kodaCartItems:guest';
+
+const persistCart = (items: CartItem[], userInfo: UserInfo | null) => {
+  localStorage.setItem(cartStorageKey(userInfo), JSON.stringify(items));
 };
 
+const initialUserInfo = safeRead<UserInfo | null>('userInfo', null);
+
 export const useStore = create<AppState>((set) => ({
-  userInfo: safeRead<UserInfo | null>('userInfo', null),
-  cartItems: safeRead<CartItem[]>('kodaCartItems', []),
+  userInfo: initialUserInfo,
+  cartItems: safeRead<CartItem[]>(cartStorageKey(initialUserInfo), []),
   isCartOpen: false,
 
   setUserInfo: (userInfo) => {
-    set({ userInfo });
-    if (userInfo) {
-      localStorage.setItem('userInfo', JSON.stringify(userInfo));
-    } else {
-      localStorage.removeItem('userInfo');
-    }
+    set((state) => {
+      // Save the previous account's cart before switching identity.
+      persistCart(state.cartItems, state.userInfo);
+
+      if (userInfo) {
+        localStorage.setItem('userInfo', JSON.stringify(userInfo));
+      } else {
+        localStorage.removeItem('userInfo');
+      }
+
+      // Load only the destination account's cart. A new account starts empty.
+      const nextCart = safeRead<CartItem[]>(cartStorageKey(userInfo), []);
+      return { userInfo, cartItems: nextCart, isCartOpen: false };
+    });
   },
 
   addToCart: (item) => set((state) => {
@@ -67,7 +80,7 @@ export const useStore = create<AppState>((set) => ({
         )
       : [...state.cartItems, item];
 
-    persistCart(nextItems);
+    persistCart(nextItems, state.userInfo);
     return { cartItems: nextItems };
   }),
 
@@ -75,20 +88,20 @@ export const useStore = create<AppState>((set) => ({
     const nextItems = state.cartItems
       .map((item) => item.cartId === cartId ? { ...item, qty } : item)
       .filter((item) => item.qty > 0);
-    persistCart(nextItems);
+    persistCart(nextItems, state.userInfo);
     return { cartItems: nextItems };
   }),
 
   removeFromCart: (cartId) => set((state) => {
     const nextItems = state.cartItems.filter((item) => item.cartId !== cartId);
-    persistCart(nextItems);
+    persistCart(nextItems, state.userInfo);
     return { cartItems: nextItems };
   }),
 
-  clearCart: () => {
-    localStorage.removeItem('kodaCartItems');
-    set({ cartItems: [] });
-  },
+  clearCart: () => set((state) => {
+    localStorage.removeItem(cartStorageKey(state.userInfo));
+    return { cartItems: [] };
+  }),
 
   setIsCartOpen: (isCartOpen) => set({ isCartOpen }),
 }));
