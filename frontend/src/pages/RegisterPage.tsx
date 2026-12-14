@@ -55,44 +55,44 @@ const RegisterPage: React.FC = () => {
   };
 
   return (
-    <section className="min-h-[68vh] bg-slate-50 px-5 py-16 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white border border-slate-100 shadow-sm p-8 sm:p-10">
-        <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-6 text-slate-700">
+    <section className="min-h-[68vh] bg-[#efeee8] px-5 py-16 flex items-center justify-center">
+      <div className="w-full max-w-md bg-[#f8f7f3] border border-stone-200 shadow-sm p-8 sm:p-10">
+        <div className="w-12 h-12 rounded-full bg-stone-100 flex items-center justify-center mx-auto mb-6 text-stone-700">
           <UserPlus size={22} />
         </div>
-        <p className="text-center text-xs uppercase tracking-[0.2em] text-slate-400 mb-3">Join the collection</p>
-        <h1 className="text-3xl font-semibold text-slate-900 text-center tracking-tight mb-3">Create your account</h1>
-        <p className="text-sm text-slate-500 text-center mb-8">A few details to get started.</p>
+        <p className="text-center text-xs uppercase tracking-[0.2em] text-stone-400 mb-3">Join the collection</p>
+        <h1 className="font-serif text-4xl font-medium text-stone-900 text-center tracking-tight mb-3 sm:text-5xl">Create your account</h1>
+        <p className="text-sm text-stone-500 text-center mb-8">A few details to get started.</p>
 
         {error && <p role="alert" className="bg-red-50 text-red-700 border border-red-100 p-3 text-sm mb-6">{error}</p>}
 
         <form onSubmit={submitHandler} className="space-y-5">
           <div>
-            <label htmlFor="name" className="block text-sm font-medium text-slate-700 mb-2">Full name</label>
+            <label htmlFor="name" className="block text-sm font-medium text-stone-700 mb-2">Full name</label>
             <input id="name" type="text" autoComplete="name" required minLength={2} value={name}
               onChange={(event) => setName(event.target.value)}
-              className="w-full border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-800"
+              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
               placeholder="Your name" />
           </div>
           <div>
-            <label htmlFor="register-email" className="block text-sm font-medium text-slate-700 mb-2">Email address</label>
+            <label htmlFor="register-email" className="block text-sm font-medium text-stone-700 mb-2">Email address</label>
             <input id="register-email" type="email" autoComplete="email" required value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-800"
+              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
               placeholder="you@example.com" />
           </div>
           <div>
-            <label htmlFor="register-password" className="block text-sm font-medium text-slate-700 mb-2">Password</label>
+            <label htmlFor="register-password" className="block text-sm font-medium text-stone-700 mb-2">Password</label>
             <input id="register-password" type="password" autoComplete="new-password" required minLength={8} value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-800"
+              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
               placeholder="At least 8 characters" />
           </div>
           <div>
-            <label htmlFor="confirm-password" className="block text-sm font-medium text-slate-700 mb-2">Confirm password</label>
+            <label htmlFor="confirm-password" className="block text-sm font-medium text-stone-700 mb-2">Confirm password</label>
             <input id="confirm-password" type="password" autoComplete="new-password" required value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
-              className="w-full border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-800"
+              className="w-full border border-stone-200 px-4 py-3 text-sm outline-none focus:border-stone-800"
               placeholder="Enter the password again" />
           </div>
           <button type="submit" disabled={isSubmitting}
@@ -101,8 +101,8 @@ const RegisterPage: React.FC = () => {
           </button>
         </form>
 
-        <p className="text-sm text-slate-500 text-center mt-7">
-          Already registered? <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-slate-900 underline underline-offset-4">Sign in</Link>
+        <p className="text-sm text-stone-500 text-center mt-7">
+          Already registered? <Link to={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-stone-900 underline underline-offset-4">Sign in</Link>
         </p>
       </div>
     </section>
