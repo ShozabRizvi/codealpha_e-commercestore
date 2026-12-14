@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // The app is intended to run at the domain root (for example, on Vercel).
-  base: '/',
+  // GitHub Pages serves this repository under /codealpha_e-commercestore/.
+  // Local development keeps the usual root path.
+  base: process.env.VITE_BASE_PATH || '/',
 })
